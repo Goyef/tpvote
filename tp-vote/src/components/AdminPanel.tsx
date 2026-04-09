@@ -4,22 +4,16 @@ type AdminPanelProps = {
   isAdmin: boolean
   loading: boolean
   onRegisterVoter: (address: string) => Promise<void>
-  onStartProposals: () => Promise<void>
-  onEndProposals: () => Promise<void>
-  onStartVoting: () => Promise<void>
-  onEndVoting: () => Promise<void>
-  onTallyVotes: () => Promise<void>
+  onOpenVoting: () => Promise<void>
+  onCloseVoting: () => Promise<void>
 }
 
 export function AdminPanel({
   isAdmin,
   loading,
   onRegisterVoter,
-  onStartProposals,
-  onEndProposals,
-  onStartVoting,
-  onEndVoting,
-  onTallyVotes
+  onOpenVoting,
+  onCloseVoting
 }: AdminPanelProps) {
   const [voterAddress, setVoterAddress] = useState('')
 
@@ -49,20 +43,11 @@ export function AdminPanel({
       </form>
 
       <div className="actions grid">
-        <button onClick={onStartProposals} disabled={loading}>
-          Demarrer propositions
-        </button>
-        <button onClick={onEndProposals} disabled={loading}>
-          Clore propositions
-        </button>
-        <button onClick={onStartVoting} disabled={loading}>
+        <button onClick={onOpenVoting} disabled={loading}>
           Demarrer vote
         </button>
-        <button onClick={onEndVoting} disabled={loading}>
-          Clore vote
-        </button>
-        <button onClick={onTallyVotes} disabled={loading}>
-          Depouiller
+        <button onClick={onCloseVoting} disabled={loading}>
+          Fermer vote
         </button>
       </div>
     </section>

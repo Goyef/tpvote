@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 
-type Proposal = {
+type Candidate = {
   id: number
-  description: string
+  name: string
   voteCount: number
 }
 
@@ -10,34 +10,24 @@ type VoterPanelProps = {
   isConnected: boolean
   isAdmin: boolean
   loading: boolean
-  proposals: Proposal[]
-  onAddProposal: (description: string) => Promise<void>
-  onVote: (proposalId: number) => Promise<void>
+  candidates: Candidate[]
+  onVote: (candidateIndex: number) => Promise<void>
 }
 
 export function VoterPanel({
   isConnected,
   isAdmin,
   loading,
-  proposals,
-  onAddProposal,
+  candidates,
   onVote
 }: VoterPanelProps) {
-  const [proposalText, setProposalText] = useState('')
-  const [selectedProposal, setSelectedProposal] = useState<number>(0)
+  const [selectedCandidate, setSelectedCandidate] = useState<number>(0)
 
-  const canVote = useMemo(() => proposals.length > 0, [proposals.length])
-
-  const handleAddProposal = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!proposalText.trim()) return
-    await onAddProposal(proposalText.trim())
-    setProposalText('')
-  }
+  const canVote = useMemo(() => candidates.length > 0, [candidates.length])
 
   const handleVote = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    await onVote(selectedProposal)
+    await onVote(selectedCandidate)
   }
 
   if (!isConnected || isAdmin) return null
@@ -46,28 +36,16 @@ export function VoterPanel({
     <section className="card">
       <h2>Voter Panel</h2>
 
-      <form onSubmit={handleAddProposal} className="inline-form">
-        <input
-          value={proposalText}
-          onChange={(event) => setProposalText(event.target.value)}
-          placeholder="Votre proposition"
-          aria-label="Votre proposition"
-        />
-        <button type="submit" disabled={loading}>
-          Ajouter
-        </button>
-      </form>
-
       <form onSubmit={handleVote} className="inline-form">
         <select
-          value={selectedProposal}
-          onChange={(event) => setSelectedProposal(Number(event.target.value))}
-          aria-label="Choisir une proposition"
+          value={selectedCandidate}
+          onChange={(event) => setSelectedCandidate(Number(event.target.value))}
+          aria-label="Choisir un candidat"
           disabled={!canVote || loading}
         >
-          {proposals.map((proposal) => (
-            <option key={proposal.id} value={proposal.id}>
-              #{proposal.id} - {proposal.description}
+          {candidates.map((candidate) => (
+            <option key={candidate.id} value={candidate.id}>
+              #{candidate.id} - {candidate.name}
             </option>
           ))}
         </select>

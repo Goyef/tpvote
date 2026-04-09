@@ -1,30 +1,30 @@
-type Proposal = {
+type Candidate = {
   id: number
-  description: string
+  name: string
   voteCount: number
 }
 
 type ResultsPanelProps = {
-  proposals: Proposal[]
-  winningProposalId: number | null
+  candidates: Candidate[]
+  winningCandidateId: number | null
 }
 
-export function ResultsPanel({ proposals, winningProposalId }: ResultsPanelProps) {
+export function ResultsPanel({ candidates, winningCandidateId }: ResultsPanelProps) {
   return (
     <section className="card">
       <h2>Resultats</h2>
-      {!proposals.length ? (
-        <p>Aucune proposition disponible pour le moment.</p>
+      {!candidates.length ? (
+        <p>Aucun candidat disponible pour le moment.</p>
       ) : (
         <ul className="results-list">
-          {proposals.map((proposal) => {
-            const isWinner = winningProposalId !== null && proposal.id === winningProposalId
+          {candidates.map((candidate) => {
+            const isWinner = winningCandidateId !== null && candidate.id === winningCandidateId
             return (
-              <li key={proposal.id} className={isWinner ? 'winner' : ''}>
+              <li key={candidate.id} className={isWinner ? 'winner' : ''}>
                 <span>
-                  #{proposal.id} - {proposal.description}
+                  #{candidate.id} - {candidate.name}
                 </span>
-                <strong>{proposal.voteCount} vote(s)</strong>
+                <strong>{candidate.voteCount} vote(s)</strong>
               </li>
             )
           })}

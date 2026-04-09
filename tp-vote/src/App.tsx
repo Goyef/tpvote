@@ -16,18 +16,14 @@ function App() {
     statusMessage,
     loading,
     error,
-    proposals,
-    winningProposalId,
+    candidates,
+    winningCandidateId,
     connectWallet,
     refreshData,
     registerVoter,
-    addProposal,
     vote,
-    startProposals,
-    endProposals,
-    startVoting,
-    endVoting,
-    tallyVotes
+    openVoting,
+    closeVoting
   } = useVoting()
 
   useEffect(() => {
@@ -63,23 +59,19 @@ function App() {
         isAdmin={isAdmin}
         loading={loading}
         onRegisterVoter={registerVoter}
-        onStartProposals={startProposals}
-        onEndProposals={endProposals}
-        onStartVoting={startVoting}
-        onEndVoting={endVoting}
-        onTallyVotes={tallyVotes}
+        onOpenVoting={openVoting}
+        onCloseVoting={closeVoting}
       />
 
       <VoterPanel
         isConnected={isConnected}
         isAdmin={isAdmin}
         loading={loading}
-        proposals={proposals}
-        onAddProposal={addProposal}
+        candidates={candidates}
         onVote={vote}
       />
 
-      <ResultsPanel proposals={proposals} winningProposalId={winningProposalId} />
+      <ResultsPanel candidates={candidates} winningCandidateId={winningCandidateId} />
     </main>
   )
 }

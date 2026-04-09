@@ -1,2 +1,4 @@
 /hardhat/node_modules/*
 /tp-vote/node_modules/*
+
+.env
