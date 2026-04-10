@@ -1,4 +1,13 @@
 /hardhat/node_modules/*
 /tp-vote/node_modules/*
-
+/tp-vote/env.local
+/tp-vote/env
+/hardhat/nodes_modules/*
+/hardhat/env.local
+/hardhat/env
 .env
+
+/hardhat/cache/*
+
+/hardhat/broadcast/*
+/hardhat/forge_out/*

@@ -1,4 +1,6 @@
-export const CONTRACT_ADDRESS = '0x0000000000000000000000000000000000000000'
+export const CONTRACT_ADDRESS = import.meta.env.VITE_TOKEN || '0x0000000000000000000000000000000000000000'
+
+
 
 export const CONTRACT_ABI = [
   'function owner() view returns (address)',
@@ -13,6 +15,7 @@ export const CONTRACT_ABI = [
   'function getCandidate(uint256 candidateIndex) view returns (string name, uint256 voteCount)',
   'function getCandidates() view returns ((string name, uint256 voteCount)[])',
   'function getWinningCandidate() view returns (uint256 candidateIndex, string name, uint256 voteCount)',
+  'event VoterRegistered(address voterAddress)',
   'event WorkflowStatusChange(uint8 previousStatus, uint8 newStatus)',
   'event Voted(address voter, uint256 candidateIndex)'
 ] as const
