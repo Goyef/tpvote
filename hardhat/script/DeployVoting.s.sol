@@ -40,16 +40,38 @@ contract DeployVoting is Script {
         // Déployer le contrat
         Voting voting = new Voting(candidateNames);
 
+        // Récupérer l'adresse du deployer (owner)
+        address owner = vm.addr(deployerPrivateKey);
+
+        // Enregistrer l'owner comme voteur et le rendre autorisé à voter
+        voting.addVoter(owner);
+
+        // Récupérer le Token ID attribué à l'owner
+        uint256 tokenId = voting.getVoterTokenId(owner);
+
         vm.stopBroadcast();
 
         // Afficher l'adresse du contrat déployé
-        console.log("\nVoting contract deployed at:", address(voting));
-        console.log("Owner (Admin):", voting.owner());
+        console.log("\n========== DEPLOYMENT SUCCESSFUL ==========");
+        console.log("Voting contract deployed at:", address(voting));
+        console.log("Owner (Admin):", owner);
         console.log("Initial Workflow Status:", voting.getWorkflowStatus());
         console.log("Candidate Count:", voting.candidateCount());
 
-        console.log("\nDeploy Info:");
+        console.log("\n========== OWNER SETUP ==========");
+        console.log("Owner registered as voter!");
+        console.log("Owner NFT Token ID:", tokenId);
+        console.log("Owner is authorized to vote:", voting.isVoterAuthorized(owner));
+
+        console.log("\n========== NFT INFO FOR METAMASK ==========");
+        console.log("Add NFT to MetaMask:");
         console.log("  Contract Address:", address(voting));
-        console.log("  Admin Address:", voting.owner());
+        console.log("  Token ID:", tokenId);
+        console.log("  Token Standard: ERC721");
+
+        console.log("\n========== CONTRACT DETAILS ==========");
+        console.log("  Contract Address:", address(voting));
+        console.log("  Admin Address:", owner);
+        console.log("  Total Candidates:", voting.candidateCount());
     }
 }

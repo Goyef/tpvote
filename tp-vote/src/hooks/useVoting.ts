@@ -12,6 +12,12 @@ type EthereumProvider = {
   request: (args: { method: string; params?: unknown[] }) => Promise<unknown>
 }
 
+declare global {
+  interface Window {
+    ethereum?: EthereumProvider
+  }
+}
+
 const WORKFLOW_LABELS = [
   'Registering Voters',
   'Voting Session Started',
@@ -30,8 +36,7 @@ export function useVoting() {
   const [winningCandidateId, setWinningCandidateId] = useState<number | null>(null)
 
   const getEthereum = useCallback((): EthereumProvider | null => {
-    const maybeEthereum = (window as Window & { ethereum?: EthereumProvider }).ethereum
-    return maybeEthereum ?? null
+    return window.ethereum ?? null
   }, [])
 
   const getProvider = useCallback(() => {
@@ -40,7 +45,7 @@ export function useVoting() {
       throw new Error('MetaMask est requis pour utiliser cette application.')
     }
 
-    return new ethers.providers.Web3Provider(ethereum as never)
+    return new ethers.BrowserProvider(ethereum)
   }, [getEthereum])
 
   const getContract = useCallback(async () => {
@@ -104,20 +109,23 @@ export function useVoting() {
     setError('')
 
     try {
-      const ethereum = getEthereum()
-      if (!ethereum) {
-        throw new Error('MetaMask est introuvable. Installez son extension navigateur.')
+      // 1. Vérifier que MetaMask est installé
+      if (!window.ethereum) {
+        throw new Error("MetaMask non détecté. Installez l'extension.")
       }
 
-  
-      const provider = new ethers.providers.Web3Provider(
-        (window as Window & { ethereum?: EthereumProvider }).ethereum as never
-      )
+      // 2. Demander l'accès aux comptes (popup MetaMask)
+      await window.ethereum.request({ 
+        method: 'eth_requestAccounts' 
+      })
 
-      await provider.send('eth_requestAccounts', [])
+      // 3. Créer le provider ethers.js
+      const provider = new ethers.BrowserProvider(window.ethereum)
 
-   
+      // 4. Récupérer le signer (compte connecté)
       const signer = await provider.getSigner()
+
+      // 5. Obtenir l'adresse
       const signerAddress = await signer.getAddress()
 
       setAccount(signerAddress)
@@ -131,13 +139,14 @@ export function useVoting() {
       setStatusMessage('Wallet connecte. Synchronisation en cours...')
       await loadContractState()
     } catch (connectError) {
+      console.log('Erreur de connexion:', connectError)
       setError(connectError instanceof Error ? connectError.message : 'Connexion impossible.')
       setIsConnected(false)
       setAccount('')
     } finally {
       setLoading(false)
     }
-  }, [getEthereum, loadContractState])
+  }, [loadContractState])
 
   const sendTx = useCallback(
     async (action: (contract: ethers.Contract) => Promise<unknown>, successMessage: string) => {
